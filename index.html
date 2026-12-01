@@ -642,7 +642,7 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
   .reveal{opacity:1;transform:none}
 }
 </style>
-</head>
+<script>/* Sin menú contextual (clic derecho o botón secundario, diestros y zurdos) ni arrastre de imágenes */document.addEventListener('contextmenu',function(e){e.preventDefault()},{capture:true});document.addEventListener('dragstart',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault()},{capture:true});</script><style>img{-webkit-user-drag:none;-webkit-touch-callout:none}</style></head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
@@ -1813,7 +1813,6 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
   });
 })();
 </script>
-<script>gxTarjetas('#blog-grid .post');</script>
 <!-- ═══ fin GestixPro · Compartir ═══ -->
 </body>
 </html>
