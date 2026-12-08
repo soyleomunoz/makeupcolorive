@@ -651,6 +651,14 @@ p{margin:0 0 1em}
 dialog.modal{border:0;padding:0;border-radius:var(--radius-lg);width:min(820px,calc(100% - 24px));max-height:calc(100dvh - 32px);background:var(--cream-50);color:var(--ink);box-shadow:0 40px 80px -20px rgba(0,0,0,.6);overflow:hidden}
 dialog.modal[open]{display:flex;flex-direction:column}
 dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
+dialog.modal.lightbox{width:auto;max-width:calc(100% - 24px);background:var(--wine-950);border:1px solid rgba(220,185,120,.35)}
+dialog.modal.lightbox::backdrop{background:rgba(26,6,12,.9)}
+.lightbox .modal-head{background:var(--wine-900);border-bottom-color:rgba(220,185,120,.2)}
+.lightbox .modal-head h2{color:var(--gold-300);font-size:1.2rem}
+.lightbox .modal-close{background:transparent;border-color:rgba(220,185,120,.4);color:var(--gold-300)}
+.lightbox-body{padding:12px;overflow:auto;display:flex;justify-content:center;align-items:center;overscroll-behavior:contain}
+.lightbox-body img{max-width:100%;max-height:calc(100dvh - 120px);width:auto;height:auto;border-radius:12px;display:block}
+.event-flyer{cursor:zoom-in}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--cream-200);background:var(--white);flex:none}
 .modal-head h2{font-size:1.4rem;margin:0;color:var(--wine-800)}
 .modal-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--cream-200);background:var(--white);color:var(--wine-800);display:grid;place-items:center;flex:none}
@@ -917,7 +925,7 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
       </div>
     </div>
     <article class="event reveal" data-event-end="2026-11-29T00:00:00-03:00" aria-labelledby="ev-brows-title">
-      <a class="event-flyer" href="assets/img/evento-brows-glow.jpg" target="_blank" rel="noopener" aria-label="Ver afiche de Brows & Glow en tamaño completo">
+      <a class="event-flyer" href="assets/img/evento-brows-glow.jpg" aria-label="Ver afiche de Brows & Glow en grande" aria-haspopup="dialog">
         <picture><source srcset="assets/img/evento-brows-glow.webp" type="image/webp"><img src="assets/img/evento-brows-glow.jpg" width="900" height="1200" alt="Afiche de Brows & Glow: Makeup Colorive presenta a Kenyi Hernández, especialista en cejas, y Mari Creazzola, maquilladora profesional. Sábado 28 de noviembre en el estudio Makeup Colorive, Providencia, Santiago. Cupos limitados." loading="lazy"></picture>
         <span class="event-badge" data-event-badge>Cupos limitados</span>
       </a>
@@ -1296,6 +1304,11 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
 </div>
 
 <!-- Modal: artículo del blog -->
+<dialog class="modal lightbox" id="image-modal" aria-labelledby="image-modal-title">
+  <div class="modal-head"><h2 id="image-modal-title">Afiche del evento</h2><button class="modal-close" type="button" data-close aria-label="Cerrar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="lightbox-body"><img id="image-modal-img" src="data:," alt=""></div>
+</dialog>
+
 <dialog class="modal" id="article-modal" aria-labelledby="article-modal-title">
   <div class="modal-head"><h2 id="article-modal-title">Blog</h2><button type="button" class="gx-share-btn" data-gx-compartir data-url="auto" style="margin-left:auto;width:44px;height:44px" aria-label="Compartir este artículo" title="Compartir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg></button><button class="modal-close" type="button" data-close aria-label="Cerrar artículo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="modal-body" id="article-modal-body"></div>
@@ -1584,6 +1597,22 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
   $$('[data-open-policy]').forEach(b => b.addEventListener('click', () => openModal(policy, b)));
   $$('.policy-toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const t = $(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   if (location.hash === '#politica-de-privacidad') openModal(policy);
+
+  /* ===== AFICHES DE EVENTOS (siempre en modal) ===== */
+  const imageModal = $('#image-modal'), imageModalImg = $('#image-modal-img'), imageModalTitle = $('#image-modal-title');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.event-flyer');
+    if (!a) return;
+    e.preventDefault();
+    const img = $('img', a), ev = a.closest('.event'), h = ev && $('h3', ev);
+    imageModalImg.src = a.getAttribute('href') || (img && img.currentSrc) || '';
+    imageModalImg.alt = img ? img.alt : '';
+    imageModalTitle.textContent = 'Afiche: ' + (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'evento');
+    openModal(imageModal, a);
+  });
+  imageModal.addEventListener('close', () => { imageModalImg.src = 'data:,'; });
+  // Cerrar al hacer clic fuera de la imagen (en el fondo del cuerpo del modal)
+  $('.lightbox-body', imageModal).addEventListener('click', e => { if (e.target === e.currentTarget) imageModal.close(); });
 
   /* ===== BLOG (modal + paginación) ===== */
   const articleModal = $('#article-modal'), articleBody = $('#article-modal-body'), articleTitle = $('#article-modal-title');
