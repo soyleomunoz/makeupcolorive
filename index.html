@@ -434,6 +434,38 @@ p{margin:0 0 1em}
 
 /* Talleres */
 /* Eventos */
+.events-label{font-family:var(--font-sans);font-size:.78rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-700);text-align:center;margin:0 0 22px;display:flex;align-items:center;justify-content:center;gap:12px}
+.events-label::before,.events-label::after{content:"";width:40px;height:1px;background:currentColor;opacity:.6}
+.events-list{display:grid;gap:28px}
+.events-empty{max-width:720px;margin:0 auto;text-align:center;background:var(--white);border:1px dashed rgba(196,154,85,.7);border-radius:var(--radius-lg);padding:36px 24px}
+.events-empty[hidden]{display:none}
+.events-empty .ic{width:64px;height:64px;border-radius:50%;background:var(--grad-wine);color:var(--gold-300);display:grid;place-items:center;margin:0 auto 16px}
+.events-empty .ic svg{width:30px;height:30px}
+.events-empty h4{font-family:var(--font-serif);font-size:1.9rem;color:var(--wine-800);margin:0 0 8px}
+.events-empty p{color:var(--ink-soft);margin:0 auto 20px;max-width:560px}
+.events-empty .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.events-past-wrap{margin-top:64px}
+.events-past-wrap[hidden]{display:none}
+.events-past{display:grid;gap:18px;max-width:1040px;margin:0 auto}
+.event.past{grid-template-columns:110px 1fr;gap:18px;padding:16px;box-shadow:none;align-items:start;max-width:none;margin:0;background:rgba(255,255,255,.7)}
+.event.past .event-flyer{max-width:none;box-shadow:var(--shadow-sm)}
+.event.past .event-badge{position:static;display:inline-block;margin-bottom:8px;font-size:.62rem;padding:5px 10px;background:var(--cream-200);color:var(--wine-700);box-shadow:none}
+.event.past .event-flyer .event-badge{display:none}
+.event.past .event-date{margin-bottom:6px}
+.event.past .event-date .cal{display:none}
+.event.past h3{font-size:1.6rem}
+.event.past .event-tagline{font-size:1.05rem;margin-bottom:6px}
+.event.past p{font-size:.9rem;margin-bottom:0}
+.event.past .event-pros,.event.past .event-meta,.event.past [data-event-cta],.event.past .event-note{display:none}
+.event-past-badge{display:none}
+.event.past .event-past-badge{display:inline-block;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--cream-200);color:var(--wine-700);margin-bottom:8px}
+.event.past .event-date small,.event.past .ev-sched{display:none}
+.event.past .event-date strong{font-size:.85rem;color:var(--gold-700);letter-spacing:.06em}
+.event.past p:not(.event-tagline):not(.event-note){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:480px){.event.past{grid-template-columns:90px 1fr;gap:14px;padding:14px}.event.past h3{font-size:1.4rem}}
+@media (min-width:760px){.events-past{grid-template-columns:repeat(2,1fr)}.events-past:has(> :only-child){grid-template-columns:minmax(0,560px);justify-content:center}.event.past{grid-template-columns:130px 1fr}}
+@media (min-width:920px){.event.past{grid-template-columns:130px 1fr;gap:20px;padding:18px}}
+
 .events{background:linear-gradient(180deg,var(--cream-50),var(--cream-100))}
 .event{display:grid;gap:32px;align-items:center;background:var(--white);border:1px solid rgba(196,154,85,.4);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow);max-width:1040px;margin:0 auto}
 .event-flyer{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 40px -20px rgba(42,11,20,.5);max-width:420px;margin:0 auto;width:100%;display:block}
@@ -869,9 +901,20 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
 <section class="section events" id="eventos" aria-labelledby="eventos-title">
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow">Próximos eventos</span>
-      <h2 id="eventos-title"><span data-events-title>Experiencias para</span> <span class="script">consentirte</span></h2>
-      <p data-events-sub>Jornadas especiales de belleza con cupos limitados. Reserva tu horario antes de que se agoten.</p>
+      <span class="eyebrow">Eventos</span>
+      <h2 id="eventos-title">Experiencias para <span class="script">consentirte</span></h2>
+      <p>Jornadas especiales de belleza con cupos limitados, creadas para que te regales un momento para ti.</p>
+    </div>
+    <h3 class="events-label" id="events-upcoming-title">Próximos eventos</h3>
+    <div class="events-list" id="events-upcoming" aria-labelledby="events-upcoming-title">
+    <div class="events-empty reveal" id="events-empty" hidden>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z"/></svg></span>
+      <h4>¡Muy pronto nuevas fechas!</h4>
+      <p>Por ahora no hay eventos programados. Mantente atenta: pronto anunciaré nuevas experiencias de belleza con cupos limitados. Sígueme en Instagram o escríbeme y te aviso apenas se abran las reservas.</p>
+      <div class="row">
+        <a class="btn btn-wine btn-sm" href="#" data-wa="eventos-avisame" data-wa-text="Hola Mari, quiero que me avises cuando anuncies tu próximo evento de belleza ✨">Avísame por WhatsApp</a>
+        <a class="btn btn-outline-dark btn-sm" href="https://www.instagram.com/makeupcolorive/" target="_blank" rel="noopener">Seguir en Instagram</a>
+      </div>
     </div>
     <article class="event reveal" data-event-end="2026-11-29T00:00:00-03:00" aria-labelledby="ev-brows-title">
       <a class="event-flyer" href="assets/img/evento-brows-glow.jpg" target="_blank" rel="noopener" aria-label="Ver afiche de Brows & Glow en tamaño completo">
@@ -879,9 +922,10 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
         <span class="event-badge" data-event-badge>Cupos limitados</span>
       </a>
       <div>
+        <span class="event-past-badge">Evento realizado</span>
         <div class="event-date">
           <span class="cal" aria-hidden="true"><b>28</b><span>Nov</span></span>
-          <span><small>Makeup Colorive presenta</small><strong>Sábado 28 de noviembre · con reserva de horario</strong></span>
+          <span><small>Makeup Colorive presenta</small><strong>Sábado 28 de noviembre<span class="ev-sched"> · con reserva de horario</span></strong></span>
         </div>
         <h3 id="ev-brows-title">Brows <span class="script">&amp; Glow</span></h3>
         <p class="event-tagline">Tu mirada, tu momento</p>
@@ -899,6 +943,11 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
         <p class="event-note" data-event-note>Escribe la palabra GLOW y te cuento los horarios disponibles.</p>
       </div>
     </article>
+    </div>
+    <div class="events-past-wrap" id="events-past-wrap" hidden>
+      <h3 class="events-label" id="events-past-title">Eventos anteriores</h3>
+      <div class="events-past" id="events-past" aria-labelledby="events-past-title"></div>
+    </div>
   </div>
 </section>
 
@@ -1208,7 +1257,7 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
       <div>
         <h3>Explora</h3>
         <ul>
-          <li><a href="#eventos">Próximos eventos</a></li>
+          <li><a href="#eventos">Eventos</a></li>
           <li><a href="#sobre-mari">Sobre Mari</a></li>
           <li><a href="#testimonios">Testimonios</a></li>
           <li><a href="#blog">Blog</a></li>
@@ -1382,24 +1431,19 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
   }
 
 
-  /* ===== EVENTOS: estado según fecha ===== */
+  /* ===== EVENTOS: próximos y anteriores según fecha ===== */
   (function initEvents(){
+    const up = $('#events-upcoming'), pastList = $('#events-past'), pastWrap = $('#events-past-wrap'), empty = $('#events-empty');
+    if (!up) return;
+    const now = Date.now();
     const evs = $$('[data-event-end]');
-    if (!evs.length) return;
-    let upcoming = 0;
-    evs.forEach(ev => {
-      const past = Date.now() >= new Date(ev.dataset.eventEnd).getTime();
-      ev.classList.toggle('past', past);
-      if (!past) { upcoming++; return; }
-      const badge = $('[data-event-badge]', ev); if (badge) badge.textContent = 'Evento realizado';
-      const cta = $('[data-event-cta]', ev);
-      if (cta) { cta.textContent = 'Avísame del próximo evento'; cta.dataset.waText = cta.dataset.waPast; cta.href = waUrl(cta.dataset.waPast); }
-      const note = $('[data-event-note]', ev); if (note) note.textContent = 'Este evento ya se realizó. Escríbeme y te aviso cuando abra nuevas fechas.';
-    });
-    if (!upcoming) {
-      const eb = $('#eventos .eyebrow'); if (eb) eb.textContent = 'Eventos';
-      const sub = $('[data-events-sub]'); if (sub) sub.textContent = 'Así son las experiencias de belleza que organizo. Pronto anunciaré nuevas fechas.';
-    }
+    const upcoming = [], past = [];
+    evs.forEach(ev => (now >= new Date(ev.dataset.eventEnd).getTime() ? past : upcoming).push(ev));
+    // Próximos: el más cercano primero. Anteriores: el más reciente primero.
+    upcoming.sort((a, b) => a.dataset.eventEnd.localeCompare(b.dataset.eventEnd)).forEach(ev => { ev.classList.remove('past'); up.appendChild(ev); });
+    past.sort((a, b) => b.dataset.eventEnd.localeCompare(a.dataset.eventEnd)).forEach(ev => { ev.classList.add('past'); ev.classList.add('in'); pastList.appendChild(ev); });
+    empty.hidden = upcoming.length > 0;
+    pastWrap.hidden = past.length === 0;
   })();
 
   /* ===== NAV ===== */
