@@ -1423,28 +1423,63 @@ dialog.modal::backdrop{background:rgba(26,6,12,.72);backdrop-filter:blur(4px)}
     $$('[data-social-policy="' + k + '"]').forEach(s => { s.hidden = !SOCIAL[k]; });
   });
 
-  /* ===== ANUNCIO ===== */
-  const announce = $('#announce');
-  if (announce && Date.now() < new Date(ANUNCIO_HASTA).getTime() && store.get('mc_announce_closed') !== ANUNCIO_HASTA) {
-    announce.hidden = false;
-    $('#announce-close').addEventListener('click', () => { announce.hidden = true; store.set('mc_announce_closed', ANUNCIO_HASTA); });
+  /* ===== RELOJ: fecha actual verificada =====
+     Usa la hora del servidor (cabecera Date) para no depender de un reloj mal configurado
+     en el dispositivo, y vuelve a revisar la fecha de forma continua. */
+  const clock = { offset: 0, now(){ return Date.now() + this.offset; } };
+  async function syncClock(){
+    try {
+      const t0 = Date.now();
+      const res = await fetch(location.pathname + '?t=' + t0, { method: 'HEAD', cache: 'no-store' });
+      const t1 = Date.now();
+      const d = res.headers.get('Date');
+      const server = d ? new Date(d).getTime() : NaN;
+      if (!isNaN(server)) clock.offset = server + (t1 - t0) / 2 - t1;
+    } catch(e) { /* sin conexión: se usa el reloj del dispositivo */ }
   }
 
+  /* ===== ANUNCIO ===== */
+  const announce = $('#announce');
+  function updateAnnouncement(){
+    if (!announce) return;
+    announce.hidden = !(clock.now() < new Date(ANUNCIO_HASTA).getTime() && store.get('mc_announce_closed') !== ANUNCIO_HASTA);
+  }
+  if (announce) $('#announce-close').addEventListener('click', () => { announce.hidden = true; store.set('mc_announce_closed', ANUNCIO_HASTA); });
 
-  /* ===== EVENTOS: próximos y anteriores según fecha ===== */
-  (function initEvents(){
+
+  /* ===== EVENTOS: próximos y anteriores según la fecha actual ===== */
+  function updateEvents(){
     const up = $('#events-upcoming'), pastList = $('#events-past'), pastWrap = $('#events-past-wrap'), empty = $('#events-empty');
     if (!up) return;
-    const now = Date.now();
-    const evs = $$('[data-event-end]');
+    const now = clock.now();
     const upcoming = [], past = [];
-    evs.forEach(ev => (now >= new Date(ev.dataset.eventEnd).getTime() ? past : upcoming).push(ev));
+    $$('[data-event-end]').forEach(ev => (now >= new Date(ev.dataset.eventEnd).getTime() ? past : upcoming).push(ev));
     // Próximos: el más cercano primero. Anteriores: el más reciente primero.
-    upcoming.sort((a, b) => a.dataset.eventEnd.localeCompare(b.dataset.eventEnd)).forEach(ev => { ev.classList.remove('past'); up.appendChild(ev); });
-    past.sort((a, b) => b.dataset.eventEnd.localeCompare(a.dataset.eventEnd)).forEach(ev => { ev.classList.add('past'); ev.classList.add('in'); pastList.appendChild(ev); });
+    upcoming.sort((a, b) => a.dataset.eventEnd.localeCompare(b.dataset.eventEnd)).forEach(ev => { ev.classList.remove('past'); if (ev.parentNode !== up || up.lastElementChild !== ev) up.appendChild(ev); });
+    past.sort((a, b) => b.dataset.eventEnd.localeCompare(a.dataset.eventEnd)).forEach(ev => { ev.classList.add('past', 'in'); if (ev.parentNode !== pastList || pastList.lastElementChild !== ev) pastList.appendChild(ev); });
     empty.hidden = upcoming.length > 0;
+    if (!empty.hidden) empty.classList.add('in');
     pastWrap.hidden = past.length === 0;
-  })();
+  }
+
+  /* Revisión continua: al próximo cambio de fecha exacto, cada minuto, y al volver a la pestaña */
+  let timeTimer = null;
+  function refreshByDate(){
+    updateAnnouncement();
+    updateEvents();
+    clearTimeout(timeTimer);
+    const now = clock.now();
+    const limits = [ANUNCIO_HASTA].concat($$('[data-event-end]').map(ev => ev.dataset.eventEnd))
+      .map(d => new Date(d).getTime()).filter(t => t > now);
+    const next = limits.length ? Math.min.apply(null, limits) - now + 500 : Infinity;
+    timeTimer = setTimeout(refreshByDate, Math.min(next, 60000));
+  }
+  refreshByDate();
+  syncClock().then(refreshByDate);
+  setInterval(() => syncClock().then(refreshByDate), 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshByDate(); });
+  window.addEventListener('focus', refreshByDate);
+  window.addEventListener('pageshow', refreshByDate);
 
   /* ===== NAV ===== */
   const nav = $('#nav'), burger = $('#burger'), menu = $('#mobile-menu');
